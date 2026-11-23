@@ -1,0 +1,15 @@
+{
+  "name": "GOAT store",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-20-bookworm",
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [3000, 5173],
+  "portsAttributes": {
+    "3000": { "label": "API and built storefront" },
+    "5173": { "label": "Storefront dev server", "onAutoForward": "openPreview" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["vitest.explorer", "ms-playwright.playwright"]
+    }
+  }
+}
