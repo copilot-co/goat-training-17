@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
@@ -36,8 +39,14 @@ describe("GOAT API", () => {
     expect(response.status).toBe(404);
   });
 
-  it("serves the storefront", async () => {
-    const response = await request(app).get("/");
-    expect(response.text).toContain("GOAT Store");
+  it("serves the storefront from the static directory", async () => {
+    const staticDir = mkdtempSync(path.join(os.tmpdir(), "goat-web-"));
+    writeFileSync(path.join(staticDir, "index.html"), "<title>GOAT Store</title>");
+    try {
+      const response = await request(createApp({ staticDir })).get("/");
+      expect(response.text).toContain("GOAT Store");
+    } finally {
+      rmSync(staticDir, { recursive: true, force: true });
+    }
   });
 });

@@ -8,10 +8,15 @@ import { listPlans } from "./plans/plans";
 import { isHttpError } from "./shared/errors";
 import { closeTicket, listTickets, openTicket } from "./support/tickets";
 
-export function createApp() {
+export interface AppOptions {
+  /** Directory with the built storefront. Defaults to web/dist (output of `npm run build:web`). */
+  staticDir?: string;
+}
+
+export function createApp(options: AppOptions = {}) {
   const app = express();
   app.use(express.json());
-  app.use(express.static(path.join(__dirname, "..", "public")));
+  app.use(express.static(options.staticDir ?? path.join(__dirname, "..", "web", "dist")));
 
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", company: "GOAT" });
